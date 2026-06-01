@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+venv/
+env/
+.venv/
+
+# Environment / secrets
+.env
+
+# Database
+database/*.db
+*.sqlite3
+
+# ML artifacts (large) — keep folder, ignore weights & datasets
+models/*.h5
+models/*.xml
+models/*.hdf5
+training/dataset/*.csv
+training/*.png
+
+# Uploads (keep folder, ignore content)
+static/uploads/*
+!static/uploads/.gitkeep
+!models/.gitkeep
+!static/images/.gitkeep
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+*.log

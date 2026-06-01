@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+
+{% block auth_content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="brand-logo lg"><i class="bi bi-emoji-smile-fill"></i></span>
+      <h1>Emotion<span class="brand-accent">AI</span></h1>
+      <p class="text-muted">Sign in to your detection dashboard</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="form-floating mb-3">
+        {{ form.email(class="form-control", id="email", placeholder="you@example.com") }}
+        <label for="email"><i class="bi bi-envelope"></i> Email</label>
+        {% for e in form.email.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="form-floating mb-3">
+        {{ form.password(class="form-control", id="password", placeholder="Password") }}
+        <label for="password"><i class="bi bi-lock"></i> Password</label>
+        {% for e in form.password.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="form-check">
+          {{ form.remember(class="form-check-input", id="remember") }}
+          <label class="form-check-label" for="remember">Remember me</label>
+        </div>
+        <a href="{{ url_for('auth.forgot_password') }}" class="link-accent">Forgot password?</a>
+      </div>
+
+      {{ form.submit(class="btn btn-primary btn-lg w-100") }}
+    </form>
+
+    <p class="text-center mt-4 mb-0">
+      Don't have an account?
+      <a href="{{ url_for('auth.register') }}" class="link-accent fw-semibold">Create one</a>
+    </p>
+  </div>
+
+  <div class="auth-hero">
+    <div class="hero-inner">
+      <h2>Read emotions in real time.</h2>
+      <p>AI-powered facial emotion recognition across webcam, images and video — with analytics, history and insights.</p>
+      <div class="hero-emojis">
+        <span>😊</span><span>😢</span><span>😠</span><span>😨</span><span>😲</span><span>🤢</span><span>😐</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

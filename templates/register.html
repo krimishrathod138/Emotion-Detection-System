@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Create Account{% endblock %}
+
+{% block auth_content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="brand-logo lg"><i class="bi bi-emoji-smile-fill"></i></span>
+      <h1>Create Account</h1>
+      <p class="text-muted">Join EmotionAI in seconds</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.register') }}" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="form-floating mb-3">
+        {{ form.fullname(class="form-control", id="fullname", placeholder="Full name") }}
+        <label for="fullname"><i class="bi bi-person"></i> Full Name</label>
+        {% for e in form.fullname.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="form-floating mb-3">
+        {{ form.email(class="form-control", id="email", placeholder="Email") }}
+        <label for="email"><i class="bi bi-envelope"></i> Email</label>
+        {% for e in form.email.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="form-floating mb-3">
+        {{ form.password(class="form-control", id="password", placeholder="Password") }}
+        <label for="password"><i class="bi bi-lock"></i> Password</label>
+        {% for e in form.password.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="form-floating mb-3">
+        {{ form.confirm(class="form-control", id="confirm", placeholder="Confirm password") }}
+        <label for="confirm"><i class="bi bi-lock-fill"></i> Confirm Password</label>
+        {% for e in form.confirm.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+      </div>
+
+      {{ form.submit(class="btn btn-primary btn-lg w-100") }}
+    </form>
+
+    <p class="text-center mt-4 mb-0">
+      Already have an account?
+      <a href="{{ url_for('auth.login') }}" class="link-accent fw-semibold">Sign in</a>
+    </p>
+  </div>
+
+  <div class="auth-hero">
+    <div class="hero-inner">
+      <h2>Seven emotions. One smart system.</h2>
+      <p>Happy, Sad, Angry, Fear, Surprise, Disgust and Neutral — detected with confidence scoring and beautiful analytics.</p>
+      <div class="hero-emojis">
+        <span>😊</span><span>😢</span><span>😠</span><span>😨</span><span>😲</span><span>🤢</span><span>😐</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

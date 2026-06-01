@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block page_title %}Detection History{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <!-- Filters -->
+  <form class="filter-bar" method="GET" action="{{ url_for('dashboard.history') }}">
+    <div class="filter-field">
+      <label>Emotion</label>
+      <select name="emotion" class="form-select">
+        <option value="">All</option>
+        {% for label in EMOTION_LABELS %}
+          <option value="{{ label }}" {{ 'selected' if filters.emotion == label }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-field">
+      <label>Source</label>
+      <select name="source" class="form-select">
+        <option value="">All</option>
+        <option value="webcam" {{ 'selected' if filters.source == 'webcam' }}>Webcam</option>
+        <option value="image" {{ 'selected' if filters.source == 'image' }}>Image</option>
+      </select>
+    </div>
+    <div class="filter-field">
+      <label>Date</label>
+      <input type="date" name="date" class="form-control" value="{{ filters.date }}">
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Filter</button>
+      <a href="{{ url_for('dashboard.history') }}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+    <div class="filter-actions ms-auto">
+      <a href="{{ url_for('dashboard.export_history', fmt='pdf') }}" class="btn btn-outline-danger">
+        <i class="bi bi-file-earmark-pdf"></i> PDF
+      </a>
+      <a href="{{ url_for('dashboard.export_history', fmt='excel') }}" class="btn btn-outline-success">
+        <i class="bi bi-file-earmark-excel"></i> Excel
+      </a>
+    </div>
+  </form>
+
+  <!-- Table -->
+  {% if detections %}
+  <div class="table-responsive mt-3">
+    <table class="table table-modern align-middle">
+      <thead>
+        <tr><th>#</th><th>Emotion</th><th>Confidence</th><th>Source</th><th>Faces</th><th>Date</th><th>Time</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for d in detections %}
+        <tr id="row-{{ d.id }}">
+          <td>{{ loop.index + (pagination.page - 1) * pagination.per_page }}</td>
+          <td><span class="emo-badge">{{ EMOTION_EMOJI.get(d.emotion, '') }} {{ d.emotion }}</span></td>
+          <td>
+            <div class="conf-bar"><span style="width: {{ d.confidence }}%"></span></div>
+            <small>{{ '%.1f'|format(d.confidence) }}%</small>
+          </td>
+          <td><span class="badge-soft">{{ d.source }}</span></td>
+          <td>{{ d.faces_count }}</td>
+          <td>{{ d.created_at.strftime('%Y-%m-%d') }}</td>
+          <td>{{ d.created_at.strftime('%H:%M:%S') }}</td>
+          <td>
+            <button class="btn-icon danger delete-detection" data-id="{{ d.id }}" title="Delete">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if pagination.pages > 1 %}
+  <nav class="mt-3">
+    <ul class="pagination justify-content-center">
+      <li class="page-item {{ 'disabled' if not pagination.has_prev }}">
+        <a class="page-link" href="{{ url_for('dashboard.history', page=pagination.prev_num, **filters) }}">Prev</a>
+      </li>
+      {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+        {% if p %}
+          <li class="page-item {{ 'active' if p == pagination.page }}">
+            <a class="page-link" href="{{ url_for('dashboard.history', page=p, **filters) }}">{{ p }}</a>
+          </li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">…</span></li>
+        {% endif %}
+      {% endfor %}
+      <li class="page-item {{ 'disabled' if not pagination.has_next }}">
+        <a class="page-link" href="{{ url_for('dashboard.history', page=pagination.next_num, **filters) }}">Next</a>
+      </li>
+    </ul>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-inbox"></i>
+    <p>No detections match your filters.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.CSRF_TOKEN = "{{ csrf_token() }}";</script>
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

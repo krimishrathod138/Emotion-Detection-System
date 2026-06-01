@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stat cards -->
+<div class="stat-grid">
+  <div class="stat-card gradient-1">
+    <div class="stat-icon"><i class="bi bi-activity"></i></div>
+    <div class="stat-meta">
+      <span class="stat-label">Total Detections</span>
+      <span class="stat-value">{{ stats.total }}</span>
+    </div>
+  </div>
+  <div class="stat-card gradient-2">
+    <div class="stat-icon"><i class="bi bi-emoji-laughing"></i></div>
+    <div class="stat-meta">
+      <span class="stat-label">Most Common</span>
+      <span class="stat-value">{{ EMOTION_EMOJI.get(stats.most_common, '') }} {{ stats.most_common }}</span>
+    </div>
+  </div>
+  <div class="stat-card gradient-3">
+    <div class="stat-icon"><i class="bi bi-graph-up-arrow"></i></div>
+    <div class="stat-meta">
+      <span class="stat-label">Avg. Confidence</span>
+      <span class="stat-value">{{ stats.avg_confidence }}%</span>
+    </div>
+  </div>
+  <div class="stat-card gradient-4">
+    <div class="stat-icon"><i class="bi bi-lightbulb"></i></div>
+    <div class="stat-meta">
+      <span class="stat-label">Insight</span>
+      <span class="stat-value sm">{{ stats.insight }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="row g-4 mt-1">
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <div class="panel-head"><h3><i class="bi bi-pie-chart-fill"></i> Emotion Distribution</h3></div>
+      <div class="chart-box"><canvas id="distributionChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-head"><h3><i class="bi bi-bar-chart-fill"></i> Emotion Frequency</h3></div>
+      <div class="chart-box"><canvas id="barChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="panel-head"><h3><i class="bi bi-graph-up"></i> Weekly Trend</h3></div>
+      <div class="chart-box"><canvas id="weeklyChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="panel-head"><h3><i class="bi bi-calendar3"></i> Monthly Analysis</h3></div>
+      <div class="chart-box"><canvas id="monthlyChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent detections -->
+<div class="panel mt-4">
+  <div class="panel-head d-flex justify-content-between align-items-center">
+    <h3><i class="bi bi-clock-history"></i> Recent Detections</h3>
+    <a href="{{ url_for('dashboard.history') }}" class="btn btn-sm btn-outline-primary">View all</a>
+  </div>
+  {% if recent %}
+  <div class="table-responsive">
+    <table class="table table-modern align-middle mb-0">
+      <thead><tr><th>Emotion</th><th>Confidence</th><th>Source</th><th>Faces</th><th>Date</th><th>Time</th></tr></thead>
+      <tbody>
+        {% for d in recent %}
+        <tr>
+          <td><span class="emo-badge">{{ EMOTION_EMOJI.get(d.emotion, '') }} {{ d.emotion }}</span></td>
+          <td>
+            <div class="conf-bar"><span style="width: {{ d.confidence }}%"></span></div>
+            <small>{{ '%.1f'|format(d.confidence) }}%</small>
+          </td>
+          <td><span class="badge-soft">{{ d.source }}</span></td>
+          <td>{{ d.faces_count }}</td>
+          <td>{{ d.created_at.strftime('%Y-%m-%d') }}</td>
+          <td>{{ d.created_at.strftime('%H:%M:%S') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-camera-video"></i>
+    <p>No detections yet. <a href="{{ url_for('detection.detect') }}">Start detecting</a> to populate your dashboard.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.ANALYTICS_URL = "{{ url_for('dashboard.analytics_data') }}";</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

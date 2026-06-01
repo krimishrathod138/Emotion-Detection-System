@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Detect{% endblock %}
+{% block page_title %}Emotion Detection{% endblock %}
+
+{% block content %}
+<div class="detect-tabs">
+  <ul class="nav nav-pills mb-4" id="detectTab" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="webcam-tab" data-bs-toggle="pill"
+              data-bs-target="#webcam-pane" type="button" role="tab">
+        <i class="bi bi-camera-video-fill"></i> Live Webcam
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="upload-tab" data-bs-toggle="pill"
+              data-bs-target="#upload-pane" type="button" role="tab">
+        <i class="bi bi-image-fill"></i> Upload Image
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- ===== Webcam ===== -->
+    <div class="tab-pane fade show active" id="webcam-pane" role="tabpanel">
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="panel">
+            <div class="video-stage">
+              <video id="webcam" autoplay playsinline muted></video>
+              <canvas id="overlay"></canvas>
+              <div class="video-placeholder" id="videoPlaceholder">
+                <i class="bi bi-camera-video-off"></i>
+                <p>Camera is off</p>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <button class="btn btn-primary" id="startCam"><i class="bi bi-play-fill"></i> Start Camera</button>
+              <button class="btn btn-outline-danger d-none" id="stopCam"><i class="bi bi-stop-fill"></i> Stop</button>
+              <button class="btn btn-success d-none" id="captureCam"><i class="bi bi-save"></i> Capture &amp; Save</button>
+              <div class="form-check form-switch ms-auto align-self-center">
+                <input class="form-check-input" type="checkbox" id="autoDetect" checked>
+                <label class="form-check-label" for="autoDetect">Live detection</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="panel h-100" id="webcamResults">
+            <div class="panel-head"><h3><i class="bi bi-stars"></i> Live Results</h3></div>
+            <div class="result-placeholder" id="webcamPlaceholder">
+              <i class="bi bi-emoji-neutral"></i>
+              <p>Start the camera to see detected emotions in real time.</p>
+            </div>
+            <div id="webcamResultList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Upload ===== -->
+    <div class="tab-pane fade" id="upload-pane" role="tabpanel">
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="panel">
+            <form id="uploadForm" enctype="multipart/form-data">
+              {{ form.hidden_tag() }}
+              <label class="dropzone" id="dropzone" for="imageInput">
+                <i class="bi bi-cloud-arrow-up-fill"></i>
+                <p class="mb-1"><strong>Click to upload</strong> or drag &amp; drop</p>
+                <small class="text-muted">PNG, JPG, JPEG, BMP, WEBP — up to 16MB</small>
+                <input type="file" id="imageInput" name="image" accept="image/*" hidden>
+              </label>
+              <div class="preview-wrap mt-3 d-none" id="previewWrap">
+                <img id="previewImg" alt="preview" />
+              </div>
+              <button type="submit" class="btn btn-primary w-100 mt-3" id="uploadBtn" disabled>
+                <i class="bi bi-search"></i> Detect Emotion
+              </button>
+            </form>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="panel h-100">
+            <div class="panel-head"><h3><i class="bi bi-clipboard-data"></i> Detection Result</h3></div>
+            <div class="result-placeholder" id="uploadPlaceholder">
+              <i class="bi bi-image"></i>
+              <p>Upload an image to detect facial emotions.</p>
+            </div>
+            <div id="uploadResultList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.CSRF_TOKEN = "{{ csrf_token() }}";
+  window.URLS = {
+    upload: "{{ url_for('detection.detect_upload') }}",
+    webcam: "{{ url_for('detection.detect_webcam') }}"
+  };
+</script>
+<script src="{{ url_for('static', filename='js/detect.js') }}"></script>
+{% endblock %}
